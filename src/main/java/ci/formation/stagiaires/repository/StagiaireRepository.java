@@ -14,4 +14,9 @@ public interface StagiaireRepository extends JpaRepository<Stagiaire, Long> {
             boolean actif,
             Pageable pageable
     );
+
+    boolean existsByEmailIgnoreCase(String email);
+
+    boolean existsByEmailIgnoreCaseAndIdNot(String email, Long id);
+
 }
