@@ -5,7 +5,6 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
-
 import java.time.LocalDate;
 
 public record StagiaireRequest(
@@ -22,7 +21,10 @@ public record StagiaireRequest(
 
         @NotNull(message = "La date de naissance est obligatoire")
         @Past(message = "La date de naissance doit être passée")
-        LocalDate dateNaissance
+        LocalDate dateNaissance,
+
+        @NotNull(message = "La formation est obligatoire")
+        Long formationId
 
 ) {
 }

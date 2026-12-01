@@ -18,56 +18,85 @@ import java.util.Objects;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // Gestion des stagiaires introuvables : HTTP 404
+    // Méthode commune pour construire les réponses d'erreur.
+    private ProblemDetail creerProblemDetail(
+            HttpStatus status,
+            String type,
+            String titre,
+            String detail,
+            HttpServletRequest request
+    ) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+                status,
+                detail
+        );
+
+        problem.setType(URI.create(type));
+        problem.setTitle(titre);
+        problem.setInstance(URI.create(request.getRequestURI()));
+        problem.setProperty("timestamp", OffsetDateTime.now());
+
+        return problem;
+    }
+
+    // Gestion des stagiaires introuvables : HTTP 404.
     @ExceptionHandler(StagiaireIntrouvableException.class)
     public ProblemDetail gererStagiaireIntrouvable(
             StagiaireIntrouvableException exception,
             HttpServletRequest request
     ) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+        return creerProblemDetail(
                 HttpStatus.NOT_FOUND,
-                exception.getMessage()
+                "urn:stagiaires:stagiaire-introuvable",
+                "Stagiaire introuvable",
+                exception.getMessage(),
+                request
         );
-
-        problem.setTitle("Stagiaire introuvable");
-        problem.setInstance(URI.create(request.getRequestURI()));
-        problem.setProperty("timestamp", OffsetDateTime.now());
-
-        return problem;
     }
 
-    // Gestion des e-mails déjà utilisés : HTTP 409
+    // Gestion des formations introuvables : HTTP 404.
+    @ExceptionHandler(FormationIntrouvableException.class)
+    public ProblemDetail gererFormationIntrouvable(
+            FormationIntrouvableException exception,
+            HttpServletRequest request
+    ) {
+        return creerProblemDetail(
+                HttpStatus.NOT_FOUND,
+                "urn:stagiaires:formation-introuvable",
+                "Formation introuvable",
+                exception.getMessage(),
+                request
+        );
+    }
+
+    // Gestion des e-mails déjà utilisés : HTTP 409.
     @ExceptionHandler(EmailDejaUtiliseException.class)
     public ProblemDetail gererEmailDejaUtilise(
             EmailDejaUtiliseException exception,
             HttpServletRequest request
     ) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+        return creerProblemDetail(
                 HttpStatus.CONFLICT,
-                exception.getMessage()
+                "urn:stagiaires:email-deja-utilise",
+                "Adresse e-mail déjà utilisée",
+                exception.getMessage(),
+                request
         );
-
-        problem.setTitle("Adresse e-mail déjà utilisée");
-        problem.setInstance(URI.create(request.getRequestURI()));
-        problem.setProperty("timestamp", OffsetDateTime.now());
-
-        return problem;
     }
 
-    // Gestion des erreurs de validation : HTTP 400
+    // Gestion des erreurs de validation : HTTP 400.
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail gererErreursValidation(
             MethodArgumentNotValidException exception,
             HttpServletRequest request
     ) {
-        ProblemDetail problem = ProblemDetail.forStatusAndDetail(
+        ProblemDetail problem = creerProblemDetail(
                 HttpStatus.BAD_REQUEST,
-                "Les données fournies sont invalides."
+                "urn:stagiaires:erreur-validation",
+                "Erreur de validation",
+                "Les données fournies sont invalides.",
+                request
         );
-
-        problem.setTitle("Erreur de validation");
-        problem.setInstance(URI.create(request.getRequestURI()));
-        problem.setProperty("timestamp", OffsetDateTime.now());
 
         List<Map<String, String>> erreurs = exception
                 .getBindingResult()

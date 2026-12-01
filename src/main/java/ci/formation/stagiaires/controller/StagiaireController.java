@@ -56,5 +56,8 @@ public class StagiaireController {
     public void supprimer(@PathVariable Long id) {
         service.supprimer(id);
     }
-
+    @GetMapping("/{id}/moyenne")
+    public double calculerMoyenne(@PathVariable Long id) {
+        return service.calculerMoyenne(id);
+    }
 }

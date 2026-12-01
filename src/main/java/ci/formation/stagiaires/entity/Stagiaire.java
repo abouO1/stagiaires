@@ -1,7 +1,11 @@
+
 package ci.formation.stagiaires.entity;
 
 import jakarta.persistence.*;
+
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "stagiaire")
@@ -29,10 +33,20 @@ public class Stagiaire {
     @Column(nullable = false)
     private boolean actif = true;
 
+    // Relation avec Formation : plusieurs stagiaires pour une formation
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "formation_id")
+    private Formation formation;
+
+    // Relation avec Evaluation : un stagiaire possède plusieurs évaluations
+    @OneToMany(
+            mappedBy = "stagiaire",
+            cascade = CascadeType.ALL
+    )
+    private List<Evaluation> evaluations = new ArrayList<>();
+
     public Stagiaire() {
     }
-
-    // Getters et Setters
 
     public Long getId() {
         return id;
@@ -88,5 +102,21 @@ public class Stagiaire {
 
     public void setActif(boolean actif) {
         this.actif = actif;
+    }
+
+    public Formation getFormation() {
+        return formation;
+    }
+
+    public void setFormation(Formation formation) {
+        this.formation = formation;
+    }
+
+    public List<Evaluation> getEvaluations() {
+        return evaluations;
+    }
+
+    public void setEvaluations(List<Evaluation> evaluations) {
+        this.evaluations = evaluations;
     }
 }
