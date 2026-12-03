@@ -1,4 +1,3 @@
-
 package ci.formation.stagiaires.repository;
 
 import ci.formation.stagiaires.entity.Stagiaire;

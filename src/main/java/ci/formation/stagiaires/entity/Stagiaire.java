@@ -42,7 +42,7 @@ public class Stagiaire {
     @OneToMany(
             mappedBy = "stagiaire",
             cascade = CascadeType.ALL
-    )
+        )
     private List<Evaluation> evaluations = new ArrayList<>();
 
     public Stagiaire() {

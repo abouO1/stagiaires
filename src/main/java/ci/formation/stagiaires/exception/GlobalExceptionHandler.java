@@ -1,4 +1,3 @@
-
 package ci.formation.stagiaires.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -114,5 +113,20 @@ public class GlobalExceptionHandler {
         problem.setProperty("erreurs", erreurs);
 
         return problem;
+    }
+
+    // Gestion générale des exceptions inattendues : HTTP 500.
+    @ExceptionHandler(Exception.class)
+    public ProblemDetail gererErreurGenerale(
+            Exception exception,
+            HttpServletRequest request
+    ) {
+        return creerProblemDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "urn:stagiaires:erreur-interne",
+                "Erreur interne du serveur",
+                "Une erreur inattendue s'est produite. Veuillez réessayer ultérieurement.",
+                request
+        );
     }
 }
