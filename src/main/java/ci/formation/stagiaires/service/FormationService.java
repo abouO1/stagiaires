@@ -1,5 +1,7 @@
+
 package ci.formation.stagiaires.service;
 
+import ci.formation.stagiaires.dto.request.FormationCreationRequest;
 import ci.formation.stagiaires.dto.response.EvaluationDetailResponse;
 import ci.formation.stagiaires.dto.response.FormationResponse;
 import ci.formation.stagiaires.dto.response.StagiaireResponse;
@@ -7,6 +9,8 @@ import ci.formation.stagiaires.entity.Evaluation;
 import ci.formation.stagiaires.entity.Formation;
 import ci.formation.stagiaires.entity.Stagiaire;
 import ci.formation.stagiaires.exception.FormationIntrouvableException;
+import ci.formation.stagiaires.exception.CodeFormationDejaUtiliseException;
+import ci.formation.stagiaires.exception.DatesFormationInvalidesException;
 import ci.formation.stagiaires.repository.EvaluationRepository;
 import ci.formation.stagiaires.repository.FormationRepository;
 import ci.formation.stagiaires.repository.StagiaireRepository;
@@ -35,6 +39,35 @@ public class FormationService {
         this.formationRepository = formationRepository;
         this.stagiaireRepository = stagiaireRepository;
         this.evaluationRepository = evaluationRepository;
+    }
+
+    @Transactional
+    public FormationResponse creer(FormationCreationRequest request) {
+
+        if (formationRepository.existsByCodeIgnoreCase(request.code())) {
+            throw new CodeFormationDejaUtiliseException(request.code());
+        }
+
+        if (request.dateDebut() != null
+                && request.dateFin() != null
+                && request.dateFin().isBefore(request.dateDebut())) {
+            throw new DatesFormationInvalidesException();
+        }
+
+        Formation formation = new Formation();
+        formation.setCode(request.code());
+        formation.setTitre(request.titre());
+        formation.setDateDebut(request.dateDebut());
+        formation.setDateFin(request.dateFin());
+
+        Formation formationEnregistree =
+                formationRepository.save(formation);
+
+        return new FormationResponse(
+                formationEnregistree.getId(),
+                formationEnregistree.getCode(),
+                formationEnregistree.getTitre()
+        );
     }
 
     @Transactional(readOnly = true)

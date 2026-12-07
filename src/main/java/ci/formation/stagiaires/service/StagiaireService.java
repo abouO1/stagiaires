@@ -1,4 +1,3 @@
-
 package ci.formation.stagiaires.service;
 
 import ci.formation.stagiaires.dto.request.StagiaireRequest;
@@ -42,27 +41,24 @@ public class StagiaireService {
     }
 
     @Transactional
-    public StagiaireResponse creer(StagiaireRequest requete) {
-
-        if (repository.existsByEmailIgnoreCase(requete.email())) {
-            throw new EmailDejaUtiliseException(requete.email());
+    public StagiaireResponse creer(StagiaireRequest request) {
+        if (repository.existsByEmailIgnoreCase(request.email())) {
+            throw new EmailDejaUtiliseException(request.email());
         }
 
-        Formation formation = trouverFormation(requete.formationId());
+        Formation formation = trouverFormation(request.formationId());
 
         Stagiaire stagiaire = new Stagiaire();
-
-        stagiaire.setNom(requete.nom());
-        stagiaire.setPrenom(requete.prenom());
-        stagiaire.setEmail(requete.email());
-        stagiaire.setDateNaissance(requete.dateNaissance());
+        stagiaire.setNom(request.nom());
+        stagiaire.setPrenom(request.prenom());
+        stagiaire.setEmail(request.email());
+        stagiaire.setDateNaissance(request.dateNaissance());
         stagiaire.setFormation(formation);
         stagiaire.setMoyenne(0.0);
         stagiaire.setActif(true);
 
-        Stagiaire stagiaireEnregistre = repository.save(stagiaire);
-
-        return versResponse(stagiaireEnregistre);
+        Stagiaire enregistre = repository.save(stagiaire);
+        return versResponse(enregistre);
     }
 
     @Transactional(readOnly = true)
@@ -119,28 +115,23 @@ public class StagiaireService {
     }
 
     @Transactional
-    public StagiaireResponse modifier(Long id, StagiaireRequest requete) {
-
+    public StagiaireResponse modifier(Long id, StagiaireRequest request) {
         Stagiaire stagiaire = trouverEntite(id);
 
-        if (repository.existsByEmailIgnoreCaseAndIdNot(
-                requete.email(),
-                id
-        )) {
-            throw new EmailDejaUtiliseException(requete.email());
+        if (repository.existsByEmailIgnoreCaseAndIdNot(request.email(), id)) {
+            throw new EmailDejaUtiliseException(request.email());
         }
 
-        Formation formation = trouverFormation(requete.formationId());
+        Formation formation = trouverFormation(request.formationId());
 
-        stagiaire.setNom(requete.nom());
-        stagiaire.setPrenom(requete.prenom());
-        stagiaire.setEmail(requete.email());
-        stagiaire.setDateNaissance(requete.dateNaissance());
+        stagiaire.setNom(request.nom());
+        stagiaire.setPrenom(request.prenom());
+        stagiaire.setEmail(request.email());
+        stagiaire.setDateNaissance(request.dateNaissance());
         stagiaire.setFormation(formation);
 
-        Stagiaire stagiaireModifie = repository.save(stagiaire);
-
-        return versResponse(stagiaireModifie);
+        Stagiaire modifie = repository.save(stagiaire);
+        return versResponse(modifie);
     }
 
     @Transactional
@@ -156,6 +147,24 @@ public class StagiaireService {
         repository.delete(stagiaire);
     }
 
+    @Transactional
+    public double calculerMoyenne(Long id) {
+        Stagiaire stagiaire = trouverEntite(id);
+
+        List<Evaluation> evaluations =
+                evaluationRepository.findByStagiaireId(id);
+
+        double moyenne = evaluations.stream()
+                .mapToDouble(Evaluation::getNote)
+                .average()
+                .orElse(0.0);
+
+        stagiaire.setMoyenne(moyenne);
+        repository.save(stagiaire);
+
+        return moyenne;
+    }
+
     private Stagiaire trouverEntite(Long id) {
         return repository.findById(id)
                 .orElseThrow(() -> new StagiaireIntrouvableException(id));
@@ -167,7 +176,6 @@ public class StagiaireService {
     }
 
     private StagiaireResponse versResponse(Stagiaire stagiaire) {
-
         List<EvaluationDetailResponse> evaluations =
                 evaluationRepository.findByStagiaireId(stagiaire.getId())
                         .stream()
@@ -186,10 +194,10 @@ public class StagiaireService {
         FormationResponse formationResponse = formation == null
                 ? null
                 : new FormationResponse(
-                formation.getId(),
-                formation.getCode(),
-                formation.getTitre()
-        );
+                        formation.getId(),
+                        formation.getCode(),
+                        formation.getTitre()
+                );
 
         return new StagiaireResponse(
                 stagiaire.getId(),
@@ -212,10 +220,5 @@ public class StagiaireService {
                 evaluation.getMatiere(),
                 evaluation.getNote()
         );
-    }
-
-    public double calculerMoyenne(Long id) {
-        Stagiaire stagiaire = trouverEntite(id);
-        return stagiaire.getMoyenne();
     }
 }

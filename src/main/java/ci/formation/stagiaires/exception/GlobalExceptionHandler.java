@@ -83,6 +83,36 @@ public class GlobalExceptionHandler {
         );
     }
 
+    // Gestion des codes de formation déjà utilisés : HTTP 409.
+    @ExceptionHandler(CodeFormationDejaUtiliseException.class)
+    public ProblemDetail gererCodeFormationDejaUtilise(
+            CodeFormationDejaUtiliseException exception,
+            HttpServletRequest request
+    ) {
+        return creerProblemDetail(
+                HttpStatus.CONFLICT,
+                "urn:stagiaires:code-formation-deja-utilise",
+                "Code de formation déjà utilisé",
+                exception.getMessage(),
+                request
+        );
+    }
+
+    // Gestion des dates de formation incohérentes : HTTP 400.
+    @ExceptionHandler(DatesFormationInvalidesException.class)
+    public ProblemDetail gererDatesFormationInvalides(
+            DatesFormationInvalidesException exception,
+            HttpServletRequest request
+    ) {
+        return creerProblemDetail(
+                HttpStatus.BAD_REQUEST,
+                "urn:stagiaires:dates-formation-invalides",
+                "Dates de formation invalides",
+                exception.getMessage(),
+                request
+        );
+    }
+
     // Gestion des erreurs de validation : HTTP 400.
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail gererErreursValidation(
