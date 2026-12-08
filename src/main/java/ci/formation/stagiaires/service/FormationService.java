@@ -1,4 +1,3 @@
-
 package ci.formation.stagiaires.service;
 
 import ci.formation.stagiaires.dto.request.FormationCreationRequest;

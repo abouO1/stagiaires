@@ -1,3 +1,4 @@
+
 package ci.formation.stagiaires.exception;
 
 public class CodeFormationDejaUtiliseException extends RuntimeException {
