@@ -1,7 +1,8 @@
 package ci.formation.stagiaires.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
-
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -16,6 +17,9 @@ import java.util.Objects;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     // Méthode commune pour construire les réponses d'erreur.
     private ProblemDetail creerProblemDetail(
@@ -98,6 +102,23 @@ public class GlobalExceptionHandler {
         );
     }
 
+
+    // Gestion des titres de formation déjà utilisés : HTTP 409.
+    @ExceptionHandler(TitreFormationDejaUtiliseException.class)
+    public ProblemDetail gererTitreFormationDejaUtilise(
+            TitreFormationDejaUtiliseException exception,
+            HttpServletRequest request
+    ) {
+        return creerProblemDetail(
+                HttpStatus.CONFLICT,
+                "urn:stagiaires:titre-formation-deja-utilise",
+                "Titre de formation déjà utilisé",
+                exception.getMessage(),
+                request
+        );
+    }
+
+
     // Gestion des dates de formation incohérentes : HTTP 400.
     @ExceptionHandler(DatesFormationInvalidesException.class)
     public ProblemDetail gererDatesFormationInvalides(
@@ -148,15 +169,22 @@ public class GlobalExceptionHandler {
     // Gestion générale des exceptions inattendues : HTTP 500.
     @ExceptionHandler(Exception.class)
     public ProblemDetail gererErreurGenerale(
-            Exception exception,
-            HttpServletRequest request
-    ) {
-        return creerProblemDetail(
-                HttpStatus.INTERNAL_SERVER_ERROR,
-                "urn:stagiaires:erreur-interne",
-                "Erreur interne du serveur",
-                "Une erreur inattendue s'est produite. Veuillez réessayer ultérieurement.",
-                request
-        );
-    }
+        Exception exception,
+        HttpServletRequest request
+    )  {
+
+    logger.error(
+            "Erreur inattendue sur la requête {}",
+            request.getRequestURI(),
+            exception
+    );
+
+    return creerProblemDetail(
+            HttpStatus.INTERNAL_SERVER_ERROR,
+            "urn:stagiaires:erreur-interne",
+            "Erreur interne du serveur",
+            "Une erreur inattendue s'est produite. Veuillez réessayer ultérieurement.",
+            request
+    );
+}
 }

@@ -1,3 +1,4 @@
+
 package ci.formation.stagiaires.entity;
 
 import jakarta.persistence.*;
@@ -14,17 +15,16 @@ public class Formation {
     @Column(nullable = false, unique = true)
     private String code;
 
-    @Column(nullable = false)
+    @Column(nullable = false, unique = true)
     private String titre;
 
+    @Column(nullable = false)
     private LocalDate dateDebut;
 
     private LocalDate dateFin;
 
     public Formation() {
     }
-
-    // Getters et Setters
 
     public Long getId() {
         return id;

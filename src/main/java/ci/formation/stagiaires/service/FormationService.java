@@ -1,3 +1,4 @@
+
 package ci.formation.stagiaires.service;
 
 import ci.formation.stagiaires.dto.request.FormationCreationRequest;
@@ -10,6 +11,7 @@ import ci.formation.stagiaires.entity.Stagiaire;
 import ci.formation.stagiaires.exception.FormationIntrouvableException;
 import ci.formation.stagiaires.exception.CodeFormationDejaUtiliseException;
 import ci.formation.stagiaires.exception.DatesFormationInvalidesException;
+import ci.formation.stagiaires.exception.TitreFormationDejaUtiliseException;
 import ci.formation.stagiaires.repository.EvaluationRepository;
 import ci.formation.stagiaires.repository.FormationRepository;
 import ci.formation.stagiaires.repository.StagiaireRepository;
@@ -19,6 +21,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -45,6 +49,10 @@ public class FormationService {
 
         if (formationRepository.existsByCodeIgnoreCase(request.code())) {
             throw new CodeFormationDejaUtiliseException(request.code());
+        }
+
+        if (formationRepository.existsByTitreIgnoreCase(request.titre())) {
+            throw new TitreFormationDejaUtiliseException(request.titre());
         }
 
         if (request.dateDebut() != null
@@ -132,7 +140,8 @@ public class FormationService {
                     stagiaire.getPrenom(),
                     stagiaire.getEmail(),
                     stagiaire.getDateNaissance(),
-                    stagiaire.getMoyenne(),
+                    BigDecimal.valueOf(stagiaire.getMoyenne())
+                    .setScale(2, RoundingMode.HALF_UP),
                     stagiaire.isActif(),
                     formationResponse,
                     evaluationsDuStagiaire

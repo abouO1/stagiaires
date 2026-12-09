@@ -1,3 +1,4 @@
+
 package ci.formation.stagiaires.repository;
 
 import ci.formation.stagiaires.entity.Stagiaire;
@@ -5,6 +6,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface StagiaireRepository extends JpaRepository<Stagiaire, Long> {
 
@@ -12,9 +15,17 @@ public interface StagiaireRepository extends JpaRepository<Stagiaire, Long> {
     Page<Stagiaire> findByActif(boolean actif, Pageable pageable);
 
     @EntityGraph(attributePaths = {"formation"})
-    Page<Stagiaire> findByNomContainingIgnoreCaseAndActif(
-            String recherche,
-            boolean actif,
+    @Query("""
+            SELECT s FROM Stagiaire s
+            WHERE s.actif = :actif
+            AND (
+                LOWER(s.nom) LIKE LOWER(CONCAT('%', :recherche, '%'))
+                OR LOWER(s.prenom) LIKE LOWER(CONCAT('%', :recherche, '%'))
+            )
+            """)
+    Page<Stagiaire> rechercherParNomOuPrenom(
+            @Param("recherche") String recherche,
+            @Param("actif") boolean actif,
             Pageable pageable
     );
 

@@ -19,6 +19,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -72,11 +74,11 @@ public class StagiaireService {
         if (recherche == null || recherche.isBlank()) {
             stagiaires = repository.findByActif(actif, pageable);
         } else {
-            stagiaires = repository.findByNomContainingIgnoreCaseAndActif(
-                    recherche,
-                    actif,
-                    pageable
-            );
+            stagiaires = repository.rechercherParNomOuPrenom(
+            recherche,
+            actif,
+            pageable
+);
         }
 
         List<Long> identifiants = stagiaires.getContent()
@@ -147,23 +149,29 @@ public class StagiaireService {
         repository.delete(stagiaire);
     }
 
-    @Transactional
-    public double calculerMoyenne(Long id) {
-        Stagiaire stagiaire = trouverEntite(id);
 
-        List<Evaluation> evaluations =
-                evaluationRepository.findByStagiaireId(id);
+@Transactional
+public double calculerMoyenne(Long id) {
+    Stagiaire stagiaire = trouverEntite(id);
 
-        double moyenne = evaluations.stream()
-                .mapToDouble(Evaluation::getNote)
-                .average()
-                .orElse(0.0);
+    List<Evaluation> evaluations =
+            evaluationRepository.findByStagiaireId(id);
 
-        stagiaire.setMoyenne(moyenne);
-        repository.save(stagiaire);
+    double moyenne = evaluations.stream()
+            .mapToDouble(Evaluation::getNote)
+            .average()
+            .orElse(0.0);
 
-        return moyenne;
-    }
+    moyenne = BigDecimal.valueOf(moyenne)
+            .setScale(2, RoundingMode.HALF_UP)
+            .doubleValue();
+
+    stagiaire.setMoyenne(moyenne);
+    repository.save(stagiaire);
+
+    return moyenne;
+}
+
 
     private Stagiaire trouverEntite(Long id) {
         return repository.findById(id)
@@ -205,7 +213,8 @@ public class StagiaireService {
                 stagiaire.getPrenom(),
                 stagiaire.getEmail(),
                 stagiaire.getDateNaissance(),
-                stagiaire.getMoyenne(),
+                BigDecimal.valueOf(stagiaire.getMoyenne())
+                .setScale(2, RoundingMode.HALF_UP),
                 stagiaire.isActif(),
                 formationResponse,
                 evaluations

@@ -15,6 +15,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -82,9 +83,13 @@ class StagiaireIntegrationTest {
 
         // 5. Vérifier la moyenne
         StagiaireResponse stagiaireMisAJour =
-                stagiaireService.trouver(stagiaireCree.id());
+        stagiaireService.trouver(stagiaireCree.id());
 
-        assertEquals(16.0, stagiaireMisAJour.moyenne());
+        assertEquals(
+        0,
+        new BigDecimal("16.00").compareTo(stagiaireMisAJour.moyenne())
+        );
+
         assertEquals(1, stagiaireMisAJour.evaluations().size());
     }
 }

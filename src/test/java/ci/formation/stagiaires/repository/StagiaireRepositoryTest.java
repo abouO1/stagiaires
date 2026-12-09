@@ -91,8 +91,7 @@ class StagiaireRepositoryTest {
     @Test
     void rechercherParNomSansTenirCompteDeLaCasse() {
         Page<Stagiaire> resultat =
-                repository.findByNomContainingIgnoreCaseAndActif(
-                        "ouat",
+        repository.rechercherParNomOuPrenom("ouat",
                         true,
                         PageRequest.of(0, 10)
                 );

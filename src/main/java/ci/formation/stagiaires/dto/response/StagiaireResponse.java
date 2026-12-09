@@ -2,6 +2,8 @@
 package ci.formation.stagiaires.dto.response;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -11,37 +13,35 @@ public record StagiaireResponse(
         String prenom,
         String email,
 
-        @JsonFormat(pattern = "dd/MM/yyyy")
+        @JsonFormat(pattern = "yyyy-MM-dd")
         LocalDate dateNaissance,
 
-        double moyenne,
+        BigDecimal moyenne,
         boolean actif,
         FormationResponse formation,
         List<EvaluationDetailResponse> evaluations
 ) {
 
-        // Ancien constructeur conservé pour ne pas casser
-        // les services qui utilisent encore l'ancien format.
-        public StagiaireResponse(
-                Long id,
-                String nom,
-                String prenom,
-                String email,
-                LocalDate dateNaissance,
-                double moyenne,
-                boolean actif,
-                FormationResponse formation
-        ) {
-                this(
-                        id,
-                        nom,
-                        prenom,
-                        email,
-                        dateNaissance,
-                        moyenne,
-                        actif,
-                        formation,
-                        List.of()
-                );
-        }
+    public StagiaireResponse(
+            Long id,
+            String nom,
+            String prenom,
+            String email,
+            LocalDate dateNaissance,
+            BigDecimal moyenne,
+            boolean actif,
+            FormationResponse formation
+    ) {
+        this(
+                id,
+                nom,
+                prenom,
+                email,
+                dateNaissance,
+                moyenne,
+                actif,
+                formation,
+                List.of()
+        );
+    }
 }

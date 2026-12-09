@@ -23,6 +23,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -62,7 +63,7 @@ class StagiaireControllerTest {
                 "Aboubacar",
                 "aboubacar@test.com",
                 LocalDate.of(2000, 5, 15),
-                15.0,
+                BigDecimal.valueOf(15.0),
                 true,
                 null,
                 List.of()
