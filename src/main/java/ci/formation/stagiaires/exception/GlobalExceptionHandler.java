@@ -1,3 +1,4 @@
+
 package ci.formation.stagiaires.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -21,7 +22,6 @@ public class GlobalExceptionHandler {
     private static final Logger logger =
             LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    // Méthode commune pour construire les réponses d'erreur.
     private ProblemDetail creerProblemDetail(
             HttpStatus status,
             String type,
@@ -42,7 +42,6 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
-    // Gestion des stagiaires introuvables : HTTP 404.
     @ExceptionHandler(StagiaireIntrouvableException.class)
     public ProblemDetail gererStagiaireIntrouvable(
             StagiaireIntrouvableException exception,
@@ -57,7 +56,6 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // Gestion des formations introuvables : HTTP 404.
     @ExceptionHandler(FormationIntrouvableException.class)
     public ProblemDetail gererFormationIntrouvable(
             FormationIntrouvableException exception,
@@ -72,7 +70,20 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // Gestion des e-mails déjà utilisés : HTTP 409.
+    @ExceptionHandler(EvaluationIntrouvableException.class)
+    public ProblemDetail gererEvaluationIntrouvable(
+            EvaluationIntrouvableException exception,
+            HttpServletRequest request
+    ) {
+        return creerProblemDetail(
+                HttpStatus.NOT_FOUND,
+                "urn:stagiaires:evaluation-introuvable",
+                "Évaluation introuvable",
+                exception.getMessage(),
+                request
+        );
+    }
+
     @ExceptionHandler(EmailDejaUtiliseException.class)
     public ProblemDetail gererEmailDejaUtilise(
             EmailDejaUtiliseException exception,
@@ -87,7 +98,6 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // Gestion des codes de formation déjà utilisés : HTTP 409.
     @ExceptionHandler(CodeFormationDejaUtiliseException.class)
     public ProblemDetail gererCodeFormationDejaUtilise(
             CodeFormationDejaUtiliseException exception,
@@ -102,8 +112,6 @@ public class GlobalExceptionHandler {
         );
     }
 
-
-    // Gestion des titres de formation déjà utilisés : HTTP 409.
     @ExceptionHandler(TitreFormationDejaUtiliseException.class)
     public ProblemDetail gererTitreFormationDejaUtilise(
             TitreFormationDejaUtiliseException exception,
@@ -118,8 +126,6 @@ public class GlobalExceptionHandler {
         );
     }
 
-
-    // Gestion des dates de formation incohérentes : HTTP 400.
     @ExceptionHandler(DatesFormationInvalidesException.class)
     public ProblemDetail gererDatesFormationInvalides(
             DatesFormationInvalidesException exception,
@@ -134,7 +140,34 @@ public class GlobalExceptionHandler {
         );
     }
 
-    // Gestion des erreurs de validation : HTTP 400.
+    @ExceptionHandler(FormationAvecStagiairesException.class)
+    public ProblemDetail gererFormationAvecStagiaires(
+            FormationAvecStagiairesException exception,
+            HttpServletRequest request
+    ) {
+        return creerProblemDetail(
+                HttpStatus.CONFLICT,
+                "urn:stagiaires:formation-avec-stagiaires",
+                "Suppression impossible",
+                exception.getMessage(),
+                request
+        );
+    }
+
+    @ExceptionHandler(EvaluationInvalideException.class)
+    public ProblemDetail gererEvaluationInvalide(
+            EvaluationInvalideException exception,
+            HttpServletRequest request
+    ) {
+        return creerProblemDetail(
+                HttpStatus.BAD_REQUEST,
+                "urn:stagiaires:evaluation-invalide",
+                "Évaluation invalide",
+                exception.getMessage(),
+                request
+        );
+    }
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail gererErreursValidation(
             MethodArgumentNotValidException exception,
@@ -166,25 +199,23 @@ public class GlobalExceptionHandler {
         return problem;
     }
 
-    // Gestion générale des exceptions inattendues : HTTP 500.
     @ExceptionHandler(Exception.class)
     public ProblemDetail gererErreurGenerale(
-        Exception exception,
-        HttpServletRequest request
-    )  {
+            Exception exception,
+            HttpServletRequest request
+    ) {
+        logger.error(
+                "Erreur inattendue sur la requête {}",
+                request.getRequestURI(),
+                exception
+        );
 
-    logger.error(
-            "Erreur inattendue sur la requête {}",
-            request.getRequestURI(),
-            exception
-    );
-
-    return creerProblemDetail(
-            HttpStatus.INTERNAL_SERVER_ERROR,
-            "urn:stagiaires:erreur-interne",
-            "Erreur interne du serveur",
-            "Une erreur inattendue s'est produite. Veuillez réessayer ultérieurement.",
-            request
-    );
-}
+        return creerProblemDetail(
+                HttpStatus.INTERNAL_SERVER_ERROR,
+                "urn:stagiaires:erreur-interne",
+                "Erreur interne du serveur",
+                "Une erreur inattendue s'est produite. Veuillez réessayer ultérieurement.",
+                request
+        );
+    }
 }

@@ -35,4 +35,6 @@ public interface StagiaireRepository extends JpaRepository<Stagiaire, Long> {
 
     @EntityGraph(attributePaths = {"formation"})
     Page<Stagiaire> findByFormationId(Long formationId, Pageable pageable);
+
+    boolean existsByFormationId(Long formationId);
 }

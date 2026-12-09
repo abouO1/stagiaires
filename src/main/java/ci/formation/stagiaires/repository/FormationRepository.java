@@ -9,4 +9,10 @@ public interface FormationRepository extends JpaRepository<Formation, Long> {
     boolean existsByCodeIgnoreCase(String code);
 
     boolean existsByTitreIgnoreCase(String titre);
+
+    boolean existsByCodeIgnoreCaseAndIdNot(String code, Long id);
+
+    boolean existsByTitreIgnoreCaseAndIdNot(String titre, Long id);
+
+
 }
