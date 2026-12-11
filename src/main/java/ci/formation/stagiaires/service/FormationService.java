@@ -9,11 +9,7 @@ import ci.formation.stagiaires.dto.response.StagiaireResponse;
 import ci.formation.stagiaires.entity.Evaluation;
 import ci.formation.stagiaires.entity.Formation;
 import ci.formation.stagiaires.entity.Stagiaire;
-import ci.formation.stagiaires.exception.CodeFormationDejaUtiliseException;
-import ci.formation.stagiaires.exception.DatesFormationInvalidesException;
-import ci.formation.stagiaires.exception.FormationAvecStagiairesException;
-import ci.formation.stagiaires.exception.FormationIntrouvableException;
-import ci.formation.stagiaires.exception.TitreFormationDejaUtiliseException;
+import ci.formation.stagiaires.exception.*;
 import ci.formation.stagiaires.repository.EvaluationRepository;
 import ci.formation.stagiaires.repository.FormationRepository;
 import ci.formation.stagiaires.repository.StagiaireRepository;
@@ -25,6 +21,7 @@ import ci.formation.stagiaires.dto.request.FormationModificationPartielleRequest
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -248,16 +245,20 @@ public class FormationService {
         }
     }
 
-    private void verifierDates(
-            java.time.LocalDate dateDebut,
-            java.time.LocalDate dateFin
-    ) {
-        if (dateDebut != null
-                && dateFin != null
-                && dateFin.isBefore(dateDebut)) {
-            throw new DatesFormationInvalidesException();
-        }
+   private void verifierDates(
+        LocalDate dateDebut,
+        LocalDate dateFin
+) {
+    if (dateDebut != null && dateDebut.isBefore(LocalDate.now())) {
+        throw new DateDebutFormationInvalideException();
     }
+
+    if (dateDebut != null
+            && dateFin != null
+            && dateFin.isBefore(dateDebut)) {
+        throw new DatesFormationInvalidesException();
+    }
+}
 
     private Formation trouverFormation(Long id) {
 

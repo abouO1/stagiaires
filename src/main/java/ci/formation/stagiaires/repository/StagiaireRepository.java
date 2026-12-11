@@ -16,18 +16,19 @@ public interface StagiaireRepository extends JpaRepository<Stagiaire, Long> {
 
     @EntityGraph(attributePaths = {"formation"})
     @Query("""
-            SELECT s FROM Stagiaire s
-            WHERE s.actif = :actif
-            AND (
-                LOWER(s.nom) LIKE LOWER(CONCAT('%', :recherche, '%'))
-                OR LOWER(s.prenom) LIKE LOWER(CONCAT('%', :recherche, '%'))
-            )
-            """)
-    Page<Stagiaire> rechercherParNomOuPrenom(
-            @Param ("recherche") String recherche,
-            @Param("actif") boolean actif,
-            Pageable pageable
-    );
+        SELECT s FROM Stagiaire s
+        WHERE s.actif = :actif
+        AND (
+            LOWER(s.nom) LIKE LOWER(CONCAT('%', :recherche, '%'))
+            OR LOWER(s.prenom) LIKE LOWER(CONCAT('%', :recherche, '%'))
+            OR LOWER(s.email) LIKE LOWER(CONCAT('%', :recherche, '%'))
+        )
+        """)
+Page<Stagiaire> rechercherParNomPrenomOuEmail(
+        @Param("recherche") String recherche,
+        @Param("actif") boolean actif,
+        Pageable pageable
+);
 
     boolean existsByEmailIgnoreCase(String email);
 

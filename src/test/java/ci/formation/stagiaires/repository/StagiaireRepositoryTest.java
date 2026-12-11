@@ -1,3 +1,4 @@
+
 package ci.formation.stagiaires.repository;
 
 import ci.formation.stagiaires.entity.Formation;
@@ -91,13 +92,37 @@ class StagiaireRepositoryTest {
     @Test
     void rechercherParNomSansTenirCompteDeLaCasse() {
         Page<Stagiaire> resultat =
-        repository.rechercherParNomOuPrenom("ouat",
-                        true,
-                        PageRequest.of(0, 10)
+                repository.rechercherParNomPrenomOuEmail(
+                        "ouat", true, PageRequest.of(0, 10)
                 );
 
         assertEquals(1, resultat.getTotalElements());
         assertEquals("Ouattara", resultat.getContent().get(0).getNom());
+    }
+
+    @Test
+    void rechercherParPrenom() {
+        Page<Stagiaire> resultat =
+                repository.rechercherParNomPrenomOuEmail(
+                        "abou", true, PageRequest.of(0, 10)
+                );
+
+        assertEquals(1, resultat.getTotalElements());
+        assertEquals("Aboubacar", resultat.getContent().get(0).getPrenom());
+    }
+
+    @Test
+    void rechercherParEmail() {
+        Page<Stagiaire> resultat =
+                repository.rechercherParNomPrenomOuEmail(
+                        "aboubacar@test.com", true, PageRequest.of(0, 10)
+                );
+
+        assertEquals(1, resultat.getTotalElements());
+        assertEquals(
+                "aboubacar@test.com",
+                resultat.getContent().get(0).getEmail()
+        );
     }
 
     @Test

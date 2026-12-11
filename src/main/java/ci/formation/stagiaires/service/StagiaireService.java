@@ -3,6 +3,7 @@ package ci.formation.stagiaires.service;
 import ci.formation.stagiaires.dto.request.StagiaireRequest;
 import ci.formation.stagiaires.dto.response.EvaluationDetailResponse;
 import ci.formation.stagiaires.dto.response.FormationResponse;
+import ci.formation.stagiaires.dto.response.MoyenneStagiaireResponse;
 import ci.formation.stagiaires.dto.response.StagiaireResponse;
 import ci.formation.stagiaires.entity.Evaluation;
 import ci.formation.stagiaires.entity.Formation;
@@ -74,7 +75,7 @@ public class StagiaireService {
         if (recherche == null || recherche.isBlank()) {
             stagiaires = repository.findByActif(actif, pageable);
         } else {
-            stagiaires = repository.rechercherParNomOuPrenom(
+            stagiaires = repository.rechercherParNomPrenomOuEmail(
             recherche,
             actif,
             pageable
@@ -151,7 +152,7 @@ public class StagiaireService {
 
 
 @Transactional
-public double calculerMoyenne(Long id) {
+public MoyenneStagiaireResponse calculerMoyenne(Long id) {
     Stagiaire stagiaire = trouverEntite(id);
 
     List<Evaluation> evaluations =
@@ -169,7 +170,12 @@ public double calculerMoyenne(Long id) {
     stagiaire.setMoyenne(moyenne);
     repository.save(stagiaire);
 
-    return moyenne;
+    return new MoyenneStagiaireResponse(
+            stagiaire.getNom(),
+            stagiaire.getPrenom(),
+            stagiaire.getEmail(),
+            moyenne
+    );
 }
 
 

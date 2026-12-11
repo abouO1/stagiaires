@@ -167,36 +167,49 @@ public class GlobalExceptionHandler {
         );
     }
 
+
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ProblemDetail gererErreursValidation(
-            MethodArgumentNotValidException exception,
-            HttpServletRequest request
+        MethodArgumentNotValidException exception,
+        HttpServletRequest request
     ) {
-        ProblemDetail problem = creerProblemDetail(
-                HttpStatus.BAD_REQUEST,
-                "urn:stagiaires:erreur-validation",
-                "Erreur de validation",
-                "Les données fournies sont invalides.",
-                request
-        );
+        String detail = exception.getBindingResult()
+            .getFieldErrors()
+            .stream()
+            .filter(erreur -> erreur.getField().equals("dateDebut"))
+            .map(erreur -> Objects.requireNonNullElse(
+                    erreur.getDefaultMessage(),
+                    "Valeur invalide"
+            ))
+            .findFirst()
+            .orElse("Les données fournies sont invalides.");
 
-        List<Map<String, String>> erreurs = exception
-                .getBindingResult()
-                .getFieldErrors()
-                .stream()
-                .map(erreur -> Map.of(
-                        "champ", erreur.getField(),
-                        "message", Objects.requireNonNullElse(
-                                erreur.getDefaultMessage(),
-                                "Valeur invalide"
-                        )
-                ))
-                .toList();
+    ProblemDetail problem = creerProblemDetail(
+            HttpStatus.BAD_REQUEST,
+            "urn:stagiaires:erreur-validation",
+            "Erreur de validation",
+            detail,
+            request
+    );
 
-        problem.setProperty("erreurs", erreurs);
+    List<Map<String, String>> erreurs = exception
+            .getBindingResult()
+            .getFieldErrors()
+            .stream()
+            .map(erreur -> Map.of(
+                    "champ", erreur.getField(),
+                    "message", Objects.requireNonNullElse(
+                            erreur.getDefaultMessage(),
+                            "Valeur invalide"
+                    )
+            ))
+            .toList();
 
-        return problem;
-    }
+    problem.setProperty("erreurs", erreurs);
+
+    return problem;
+}
+
 
 
     @ExceptionHandler(UtilisateurIntrouvableException.class)
@@ -255,7 +268,19 @@ public class GlobalExceptionHandler {
     );
 }
 
-
+    @ExceptionHandler(DateDebutFormationInvalideException.class)
+    public ProblemDetail gererDateDebutFormationInvalide(
+        DateDebutFormationInvalideException exception,
+        HttpServletRequest request
+    ) {
+        return creerProblemDetail(
+            HttpStatus.BAD_REQUEST,
+            "urn:stagiaires:date-debut-formation-invalide",
+            "Date de début invalide",
+            exception.getMessage(),
+            request
+    );
+}
     @ExceptionHandler(Exception.class)
     public ProblemDetail gererErreurGenerale(
             Exception exception,

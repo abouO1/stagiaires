@@ -1,6 +1,7 @@
 package ci.formation.stagiaires.controller;
 
 import ci.formation.stagiaires.dto.request.StagiaireRequest;
+import ci.formation.stagiaires.dto.response.MoyenneStagiaireResponse;
 import ci.formation.stagiaires.dto.response.StagiaireResponse;
 import ci.formation.stagiaires.exception.GlobalExceptionHandler;
 import ci.formation.stagiaires.service.StagiaireService;
@@ -174,13 +175,24 @@ class StagiaireControllerTest {
         verify(service).supprimer(1L);
     }
 
+
     @Test
     void calculerMoyenneUnStagiaire() throws Exception {
-        when(service.calculerMoyenne(1L)).thenReturn(15.0);
+        when(service.calculerMoyenne(1L)).thenReturn(
+                new MoyenneStagiaireResponse(
+                        "KOUADIO",
+                        "Paul",
+                        "paul.kouadio@example.com",
+                        15.0
+                )
+        );
 
         mockMvc.perform(get("/api/stagiaires/1/moyenne"))
                 .andExpect(status().isOk())
-                .andExpect(content().string("15.0"));
+                .andExpect(jsonPath("$.nom").value("KOUADIO"))
+                .andExpect(jsonPath("$.prenom").value("Paul"))
+                .andExpect(jsonPath("$.email").value("paul.kouadio@example.com"))
+                .andExpect(jsonPath("$.moyenne").value(15.0));
 
         verify(service).calculerMoyenne(1L);
     }

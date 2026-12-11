@@ -1,5 +1,6 @@
 package ci.formation.stagiaires.controller;
 
+import ci.formation.stagiaires.dto.response.MoyenneStagiaireResponse;
 import ci.formation.stagiaires.service.StagiaireService;
 import org.springframework.web.bind.annotation.*;
 import ci.formation.stagiaires.dto.response.StagiaireResponse;
@@ -57,7 +58,7 @@ public class StagiaireController {
         service.supprimer(id);
     }
     @GetMapping("/{id}/moyenne")
-    public double calculerMoyenne(@PathVariable Long id) {
+    public MoyenneStagiaireResponse calculerMoyenne(@PathVariable Long id) {
         return service.calculerMoyenne(id);
-    }
+        }
 }
