@@ -1,7 +1,7 @@
-
 package ci.formation.stagiaires.repository;
 
 import ci.formation.stagiaires.entity.Utilisateur;
+import ci.formation.stagiaires.enums.Role;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
@@ -12,4 +12,8 @@ public interface UtilisateurRepository
     Optional<Utilisateur> findByUsername(String username);
 
     boolean existsByUsername(String username);
+
+    boolean existsByUsernameAndIdNot(String username, Long id);
+
+    long countByRole(Role role);
 }

@@ -1,4 +1,3 @@
-
 package ci.formation.stagiaires.exception;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -198,6 +197,64 @@ public class GlobalExceptionHandler {
 
         return problem;
     }
+
+
+    @ExceptionHandler(UtilisateurIntrouvableException.class)
+    public ProblemDetail gererUtilisateurIntrouvable(
+        UtilisateurIntrouvableException exception,
+        HttpServletRequest request
+    ) {
+    return creerProblemDetail(
+            HttpStatus.NOT_FOUND,
+            "urn:stagiaires:utilisateur-introuvable",
+            "Utilisateur introuvable",
+            exception.getMessage(),
+            request
+    );
+    }
+
+    @ExceptionHandler(UsernameDejaUtiliseException.class)
+    public ProblemDetail gererUsernameDejaUtilise(
+        UsernameDejaUtiliseException exception,
+        HttpServletRequest request
+    ) {
+    return creerProblemDetail(
+            HttpStatus.CONFLICT,
+            "urn:stagiaires:username-deja-utilise",
+            "Nom d'utilisateur déjà utilisé",
+            exception.getMessage(),
+            request
+    );
+}
+
+    @ExceptionHandler(DernierAdministrateurException.class)
+    public ProblemDetail gererDernierAdministrateur(
+        DernierAdministrateurException exception,
+        HttpServletRequest request
+    ) {
+    return creerProblemDetail(
+            HttpStatus.CONFLICT,
+            "urn:stagiaires:dernier-administrateur",
+            "Opération impossible",
+            exception.getMessage(),
+            request
+    );
+    }
+
+    @ExceptionHandler(UtilisateurInvalideException.class)
+    public ProblemDetail gererUtilisateurInvalide(
+        UtilisateurInvalideException exception,
+        HttpServletRequest request
+    ) {
+    return creerProblemDetail(
+            HttpStatus.BAD_REQUEST,
+            "urn:stagiaires:utilisateur-invalide",
+            "Utilisateur invalide",
+            exception.getMessage(),
+            request
+    );
+}
+
 
     @ExceptionHandler(Exception.class)
     public ProblemDetail gererErreurGenerale(

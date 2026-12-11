@@ -2,6 +2,7 @@ package ci.formation.stagiaires.service;
 
 import ci.formation.stagiaires.entity.Utilisateur;
 import ci.formation.stagiaires.enums.Role;
+import ci.formation.stagiaires.exception.UsernameDejaUtiliseException;
 import ci.formation.stagiaires.repository.UtilisateurRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -73,7 +74,7 @@ class UtilisateurServiceTest {
                 .thenReturn(true);
 
         assertThrows(
-                IllegalArgumentException.class,
+                UsernameDejaUtiliseException.class,
                 () -> utilisateurService.creerUtilisateur(
                         "Koffi",
                         "MotDePasse123",

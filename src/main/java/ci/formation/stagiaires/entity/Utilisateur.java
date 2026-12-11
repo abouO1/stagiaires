@@ -1,4 +1,3 @@
-
 package ci.formation.stagiaires.entity;
 
 import ci.formation.stagiaires.enums.Role;

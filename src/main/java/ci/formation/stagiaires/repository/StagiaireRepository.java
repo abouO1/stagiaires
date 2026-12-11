@@ -1,4 +1,3 @@
-
 package ci.formation.stagiaires.repository;
 
 import ci.formation.stagiaires.entity.Stagiaire;
@@ -8,6 +7,7 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.web.bind.annotation.RequestParam;
 
 public interface StagiaireRepository extends JpaRepository<Stagiaire, Long> {
 
@@ -24,7 +24,7 @@ public interface StagiaireRepository extends JpaRepository<Stagiaire, Long> {
             )
             """)
     Page<Stagiaire> rechercherParNomOuPrenom(
-            @Param("recherche") String recherche,
+            @Param ("recherche") String recherche,
             @Param("actif") boolean actif,
             Pageable pageable
     );

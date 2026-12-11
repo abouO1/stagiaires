@@ -1,4 +1,3 @@
-
 package ci.formation.stagiaires.controller;
 
 import ci.formation.stagiaires.dto.request.EvaluationModificationPartielleRequest;
